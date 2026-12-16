@@ -16,9 +16,13 @@ import (
 )
 
 const (
-	MinWords     = 4
+	MinWords     = 5
 	MaxWords     = 8
 	DefaultWords = 6
+
+	// MinBits is the least strength of any passphrase. Short lists need more
+	// words to reach it.
+	MinBits = 60
 
 	// MaxWordLength and MaxWords keep every passphrase within 71 bytes.
 	// bcrypt only accepts 72.
@@ -51,6 +55,8 @@ var unaccent = strings.NewReplacer(
 
 // Options configures Generate.
 type Options struct {
+	// Words is the number of words. Generate uses more if the lists are too
+	// short to reach MinBits.
 	Words     int
 	Separator string
 	Languages []string
@@ -64,6 +70,8 @@ type Passphrase struct {
 	Words []string
 	// Bits is the strength: log2 of the number of equally likely passphrases.
 	Bits float64
+	// MinWords is the fewest words that reach MinBits with the chosen lists.
+	MinWords int
 }
 
 // Plain returns the word as it is typed in a passphrase, without accents.
@@ -84,8 +92,10 @@ func Generate(o Options) (Passphrase, error) {
 		return Passphrase{}, err
 	}
 
-	words := make([]string, o.Words)
-	plain := make([]string, o.Words)
+	wordBits := math.Log2(float64(len(pool)))
+	minWords := max(MinWords, int(math.Ceil(MinBits/wordBits)))
+	words := make([]string, max(o.Words, minWords))
+	plain := make([]string, len(words))
 	size := big.NewInt(int64(len(pool)))
 	for i := range words {
 		n, err := rand.Int(rand.Reader, size)
@@ -96,9 +106,10 @@ func Generate(o Options) (Passphrase, error) {
 		plain[i] = Plain(words[i])
 	}
 	return Passphrase{
-		Text:  strings.Join(plain, o.Separator),
-		Words: words,
-		Bits:  float64(o.Words) * math.Log2(float64(len(pool))),
+		Text:     strings.Join(plain, o.Separator),
+		Words:    words,
+		Bits:     float64(len(words)) * wordBits,
+		MinWords: minWords,
 	}, nil
 }
 

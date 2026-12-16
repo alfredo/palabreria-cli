@@ -29,5 +29,5 @@ func generate(_ js.Value, args []js.Value) any {
 	for i, word := range p.Words {
 		words[i] = word
 	}
-	return map[string]any{"text": p.Text, "words": words, "bits": p.Bits}
+	return map[string]any{"text": p.Text, "words": words, "bits": p.Bits, "minWords": p.MinWords}
 }

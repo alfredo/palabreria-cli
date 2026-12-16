@@ -47,6 +47,53 @@ func TestGenerate(t *testing.T) {
 	}
 }
 
+func TestShortListsUseMoreWords(t *testing.T) {
+	tests := map[string]struct {
+		languages []string
+		asked     int
+		want      int
+	}{
+		"all lists":              {Languages, 5, 5},
+		"one long list":          {[]string{"es"}, 5, 5},
+		"short list":             {[]string{"mx"}, 5, 7},
+		"shortest list":          {[]string{"ja"}, 5, 8},
+		"two short lists":        {[]string{"mx", "ja"}, 5, 6},
+		"more than the minimum":  {[]string{"mx"}, 8, 8},
+		"same short list, twice": {[]string{"ja", "ja"}, 5, 8},
+	}
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			p, err := Generate(Options{Words: test.asked, Separator: "-", Languages: test.languages})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(p.Words) != test.want {
+				t.Errorf("got %d words, want %d", len(p.Words), test.want)
+			}
+		})
+	}
+}
+
+func TestEveryChoiceIsStrongAndShortEnough(t *testing.T) {
+	for set := 1; set < 1<<len(Languages); set++ {
+		var languages []string
+		for i, language := range Languages {
+			if set&(1<<i) != 0 {
+				languages = append(languages, language)
+			}
+		}
+		for n := MinWords; n <= MaxWords; n++ {
+			p, err := Generate(Options{Words: n, Separator: "-", Languages: languages})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if p.Bits < MinBits || len(p.Words) > MaxWords {
+				t.Errorf("%v, %d asked: %d words, %.1f bits", languages, n, len(p.Words), p.Bits)
+			}
+		}
+	}
+}
+
 func TestLongestPassphraseFitsBcrypt(t *testing.T) {
 	if longest := MaxWords*MaxWordLength + MaxWords - 1; longest > 72 {
 		t.Errorf("longest passphrase is %d bytes, bcrypt accepts 72", longest)
@@ -84,7 +131,7 @@ func TestInvalidOptions(t *testing.T) {
 		options Options
 		want    error
 	}{
-		"too few words":       {Options{3, "-", []string{"es"}}, ErrWords},
+		"too few words":       {Options{4, "-", []string{"es"}}, ErrWords},
 		"too many words":      {Options{200000, "-", []string{"es"}}, ErrWords},
 		"no separator":        {Options{6, "", []string{"es"}}, ErrSeparator},
 		"letter separator":    {Options{6, "a", []string{"es"}}, ErrSeparator},

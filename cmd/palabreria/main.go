@@ -25,5 +25,8 @@ func main() {
 		fmt.Fprintln(os.Stderr, "palabreria:", err)
 		os.Exit(2)
 	}
+	if len(p.Words) > *words {
+		fmt.Fprintf(os.Stderr, "palabreria: used %d words, because short lists need more to be strong\n", len(p.Words))
+	}
 	fmt.Println(p.Text)
 }

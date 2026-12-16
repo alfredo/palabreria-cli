@@ -11,7 +11,13 @@ It also runs [on the web](https://palabreria.madewithbytes.com).
 
 ## Install
 
-Download it from the [latest release](https://github.com/alfredo/palabreria-cli/releases/latest), or use Go 1.25 or later:
+On a Mac or Linux, use [Homebrew](https://brew.sh):
+
+```
+brew install alfredo/tap/palabreria
+```
+
+Or download it from the [latest release](https://github.com/alfredo/palabreria-cli/releases/latest), or use Go 1.25 or later:
 
 ```
 go install github.com/alfredo/palabreria-cli/cmd/palabreria@latest
@@ -19,9 +25,11 @@ go install github.com/alfredo/palabreria-cli/cmd/palabreria@latest
 
 | Option | Values | Default |
 | --- | --- | --- |
-| `-words` | 4 to 8 | 6 |
+| `-words` | 5 to 8 | 6 |
 | `-separator` | `-`, `.`, `_` or a space | `-` |
 | `-languages` | `es`, `mx`, `it`, `en`, `ja`, separated by commas | all five |
+
+Every password has at least 60 bits of strength. Short lists need more words to get there, so the tool adds them and tells you. `mx` alone uses at least 7 words, and `ja` alone uses 8.
 
 ## Check it before you trust it
 
@@ -52,6 +60,7 @@ p, err := palabreria.Generate(palabreria.Options{
 	Languages: []string{"es", "it"},
 })
 // p.Text is the password, p.Words has the accents, p.Bits is the strength.
+// p.Words can have more words than you asked for if the lists are short.
 ```
 
 ## Licence
