@@ -17,7 +17,7 @@ Only the latest release gets security fixes.
 
 - GitHub builds the files from the tagged source. Nobody uploads them by hand.
 - Every file has a signed record of the commit and workflow that built it.
-- Tests, CodeQL and `govulncheck` run on every change and every week.
+- Tests, CodeQL, `gosec`, `zizmor`, `govulncheck` and OpenSSF Scorecard run on every change and every week.
 - Workflows use exact commits of other people's actions, not version names that can change.
 
 ## What it does not protect against

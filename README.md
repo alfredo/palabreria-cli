@@ -1,5 +1,8 @@
 # Palabrería
 
+[![Checks](https://github.com/alfredo/palabreria-cli/actions/workflows/checks.yml/badge.svg)](https://github.com/alfredo/palabreria-cli/actions/workflows/checks.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/alfredo/palabreria-cli/badge)](https://scorecard.dev/viewer/?uri=github.com/alfredo/palabreria-cli)
+
 Makes strong passwords from Spanish, Mexican Spanish, Italian, English and Japanese onomatopoeia. Most generators that build passwords from words only use English ones, and that is annoying.
 
 ```
@@ -40,6 +43,18 @@ gh attestation verify palabreria-mac-apple.tar.gz --repo alfredo/palabreria-cli
 ```
 
 Or build it yourself and compare. With the Go version in `go.mod`, `make release` gives the same programs as the release. Compare the checksums of the programs, not of the `.tar.gz` files, because an archive also records when it was made.
+
+These run on every change and every week. The [results are public](https://github.com/alfredo/palabreria-cli/actions).
+
+| | |
+| --- | --- |
+| [<img src="https://securego.io/img/gosec.png" alt="gosec" width="72">](https://github.com/securego/gosec) | looks for risky Go code, such as a weak source of randomness. |
+| [![zizmor](https://img.shields.io/badge/%F0%9F%8C%88-zizmor-white?labelColor=white)](https://zizmor.sh/) | looks for unsafe steps in the workflows that build the releases. |
+| [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/alfredo/palabreria-cli/badge)](https://scorecard.dev/viewer/?uri=github.com/alfredo/palabreria-cli) | scores how the repository is run. |
+| [CodeQL](https://codeql.github.com/) | looks for security mistakes in the code and the workflows. |
+| [govulncheck](https://go.dev/doc/security/vuln/) | looks for known vulnerabilities in Go itself. |
+
+A test also makes 20,000 passwords and fails if some words come up more often than chance allows.
 
 [SECURITY.md](SECURITY.md) says what to inspect and how to report a problem.
 

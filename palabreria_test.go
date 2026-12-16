@@ -126,6 +126,49 @@ func TestEveryWordIsReachable(t *testing.T) {
 	}
 }
 
+// TestWordsAreEvenlyChosen fails if some words come up more often than chance
+// allows, or if the counts are too even to be random. A fair generator fails
+// it less than once in a million runs.
+func TestWordsAreEvenlyChosen(t *testing.T) {
+	languages := []string{"mx", "ja"}
+	pool, err := poolFor(languages)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const passphrases = 20000
+	counts := map[string]int{}
+	repeats := 0
+	for range passphrases {
+		p, err := Generate(Options{Words: MaxWords, Separator: "-", Languages: languages})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, word := range p.Words {
+			counts[word]++
+			if i > 0 && word == p.Words[i-1] {
+				repeats++
+			}
+		}
+	}
+
+	// Chi-squared: how far the counts are from equal.
+	expected := float64(passphrases*MaxWords) / float64(len(pool))
+	var chi float64
+	for _, word := range pool {
+		chi += math.Pow(float64(counts[word])-expected, 2) / expected
+	}
+	mean := float64(len(pool) - 1)
+	if off := (chi - mean) / math.Sqrt(2*mean); math.Abs(off) > 6 {
+		t.Errorf("word counts are %.1f standard deviations from chance", off)
+	}
+
+	// A word should follow itself as often as any other word does.
+	mean = float64(passphrases*(MaxWords-1)) / float64(len(pool))
+	if off := (float64(repeats) - mean) / math.Sqrt(mean); math.Abs(off) > 6 {
+		t.Errorf("%d words follow themselves, want about %.0f", repeats, mean)
+	}
+}
+
 func TestInvalidOptions(t *testing.T) {
 	tests := map[string]struct {
 		options Options
