@@ -48,7 +48,7 @@ These run on every change and every week. The [results are public](https://githu
 
 | | |
 | --- | --- |
-| [<img src="https://securego.io/img/gosec.png" alt="gosec" width="72">](https://github.com/securego/gosec) | looks for risky Go code, such as a weak source of randomness. |
+| [<img src="https://securego.io/img/gosec.png" alt="" width="72"><br>gosec](https://github.com/securego/gosec) | looks for risky Go code, such as a weak source of randomness. |
 | [![zizmor](https://img.shields.io/badge/%F0%9F%8C%88-zizmor-white?labelColor=white)](https://zizmor.sh/) | looks for unsafe steps in the workflows that build the releases. |
 | [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/alfredo/palabreria-cli/badge)](https://scorecard.dev/viewer/?uri=github.com/alfredo/palabreria-cli) | scores how the repository is run. |
 | [CodeQL](https://codeql.github.com/) | looks for security mistakes in the code and the workflows. |
